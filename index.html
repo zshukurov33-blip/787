@@ -120,5 +120,5 @@ if(hp>0){const t=clk.getElapsedTime();snt.position.x=Math.cos(t.6)24;snt.positio
 gfs.forEach(function(g){if(!g.st){if(gr.position.distanceTo(g.m.position)<1.8){g.vx=(g.m.position.x-gr.position.x)9;g.vz=(g.m.position.z-gr.position.z)9;}g.m.position.x+=g.vxdt;g.m.position.z+=g.vzdt;g.vx*=.9;g.vz*=.9;}});
 sbs.forEach(function(b){b.m.position.x+=b.vxdt;b.m.position.y+=b.vydt;b.m.position.z+=b.vzdt;b.vy-=18dt;if(hp>0&&b.m.position.distanceTo(snt.position)<5){hp--;snd(110,'triangle',.3);b.m.position.y=-100;document.getElementById('hp').innerText=hp;if(hp===0){tl.intensity=0;st.material.color.setHex(0x333333);document.exitPointerLock();setTimeout(function(){document.getElementById('w').style.display='flex';},1200);}}});
 ren.render(sc,cam);}anim();})();
-
+</script>
 
