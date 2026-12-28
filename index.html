@@ -2,43 +2,82 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GRINCH 3D: Yangi Yilni To'xtat!</title>
   <style>
-    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; background: #0a1128; }
+    * { box-sizing: border-box; user-select: none; }
+    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; background: #070f1e; }
+    
+    #startScreen, #winScreen {
+      position: fixed; inset: 0; background: radial-gradient(circle, rgba(16,42,30,0.92), rgba(5,12,24,0.98));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: white; z-index: 10; text-align: center; padding: 20px;
+    }
+    #winScreen { display: none; }
+    h1 { font-size: 46px; color: #2ecc71; text-shadow: 0 0 20px rgba(46,204,113,0.6); margin-bottom: 10px; }
+    p { max-width: 600px; font-size: 18px; color: #d0e8d8; line-height: 1.5; }
+    .btn {
+      margin-top: 25px; padding: 15px 40px; font-size: 22px; font-weight: bold;
+      background: linear-gradient(135deg, #2ecc71, #27ae60); color: #05140a;
+      border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 25px rgba(46,204,113,0.5);
+      transition: transform 0.2s;
+    }
+    .btn:hover { transform: scale(1.07); }
+
     #ui {
       position: absolute; top: 15px; left: 15px; color: white;
-      background: rgba(0, 0, 0, 0.65); padding: 15px 20px; border-radius: 12px;
-      border: 2px solid #2ecc71; pointer-events: none;
+      background: rgba(10, 20, 30, 0.78); padding: 15px 20px; border-radius: 14px;
+      border: 2px solid #2ecc71; backdrop-filter: blur(6px); min-width: 280px;
     }
-    #ui h2 { margin: 0 0 8px 0; color: #2ecc71; }
+    #ui h2 { margin: 0 0 10px 0; color: #2ecc71; font-size: 18px; }
+    .stat { margin: 6px 0; font-size: 15px; }
+
     #prompt {
-      position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
-      background: rgba(46, 204, 113, 0.9); color: #000; font-weight: bold;
-      padding: 10px 20px; border-radius: 8px; display: none; font-size: 18px;
+      position: absolute; bottom: 85px; left: 50%; transform: translateX(-50%);
+      background: #2ecc71; color: #06180d; font-weight: bold;
+      padding: 10px 24px; border-radius: 30px; display: none; font-size: 17px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
     #controls {
-      position: absolute; bottom: 15px; left: 15px; color: #ccc;
-      background: rgba(0,0,0,0.5); padding: 8px 14px; border-radius: 8px; font-size: 13px;
+      position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+      color: #ecf0f1; background: rgba(0,0,0,0.7); padding: 10px 20px;
+      border-radius: 10px; font-size: 14px; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.15);
     }
   </style>
 </head>
 <body>
-  <div id="ui">
-    <h2>🎄 GRINCH: Operatsiya "Stop New Year"</h2>
-    <div>🎁 O'g'irlangan sovg'alar: <b id="score">0</b> / 5</div>
-    <div>😱 Qo'rqitilgan odamlar: <b id="scared">0</b></div>
-    <div>🎅 Qorbobo holati: <b id="santaStatus" style="color:#f1c40f">Shahar tomon kelmoqda...</b></div>
+
+  <div id="startScreen">
+    <h1>🎄 GRINCH 3D: Yangi Yilni To‘xtat!</h1>
+    <p>Grinch Yangi yilni yomon ko‘radi! Qasringizdan chiqing, shahar aholisining bayramini buzing, sovg‘alarni o‘g‘irlang va osmondagi Qorbobo chanasini qor to‘pi bilan urib tushiring!</p>
+    <button class="btn" id="startBtn">▶ O‘YINNI BOSHLASH</button>
   </div>
-  <div id="prompt">[E] Eshikni ochish / yopish</div>
+
+  <div id="winScreen">
+    <h1>🏆 G‘ALABA! YANGI YIL TO‘XTATILDI!</h1>
+    <p>Qoyil! Grinch barcha sovg‘alarni o‘g‘irladi, shaharni qo‘rqitdi va Qorboboni yerga qulatdi!</p>
+    <button class="btn" onclick="location.reload()">🔄 QAYTA O‘YNASH</button>
+  </div>
+
+  <div id="ui">
+    <h2>😈 GRINCH MISSiyALARI</h2>
+    <div class="stat">🎁 O‘g‘irlangan sovg‘alar: <b id="score">0</b> / 5</div>
+    <div class="stat">😱 Qo‘rqitilgan odamlar: <b id="scared">0</b> / 4</div>
+    <div class="stat">🎅 Qorbobo joni (HP): <b id="santaHp" style="color:#f1c40f">3 / 3</b></div>
+  </div>
+
+  <div id="prompt">[E] Qasr eshigini ochish / yopish</div>
+
   <div id="controls">
-    <b>W A S D</b> — Yurish | <b>SPACE</b> — Sakrash | <b>E</b> — Eshik | <b>F</b> — Xalaqit berish / Qo'rqitish | <b>Sichqoncha</b> — Qor otish
+    <b>W A S D</b> — Yurish | <b>SPACE</b> — Sakrash | <b>E</b> — Eshik | <b>F</b> — O‘g‘irlash va Qo‘rqitish | <b>Sichqoncha</b> — Qor otish
   </div>
 
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com",
-        "cannon-es": "https://unpkg.com"
+        "three": "https://jsdelivr.net",
+        "cannon-es": "https://jsdelivr.net"
       }
     }
   </script>
@@ -47,10 +86,57 @@
     import * as THREE from 'three';
     import * as CANNON from 'cannon-es';
 
+    // OVOZ EFFEKTLARI GENERATORI (Web Audio API)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'throw') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(500, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (type === 'horn') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'scare') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(420, now + 0.2);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'hit') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.3);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+    }
+
+    let gameStarted = false;
+    document.getElementById('startBtn').addEventListener('click', () => {
+      document.getElementById('startScreen').style.display = 'none';
+      gameStarted = true;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    });
+
     // 1. SAHNA VA KAMERA
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b192c);
-    scene.fog = new THREE.FogExp2(0x0b192c, 0.015);
+    scene.background = new THREE.Color(0x091526);
+    scene.fog = new THREE.FogExp2(0x091526, 0.012);
 
     const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -59,271 +145,330 @@
     document.body.appendChild(renderer.domElement);
 
     // YORUG'LIKLAR
-    const hemiLight = new THREE.HemisphereLight(0xddeeff, 0x223344, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xddeeff, 0x1b2838, 0.9);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(30, 50, 30);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
+    dirLight.position.set(35, 60, 35);
     dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
     scene.add(dirLight);
 
-    // 2. FIZIKA DUNYOSI (CANNON-ES)
+    // 2. FIZIKA DUNYOSI
     const world = new CANNON.World();
-    world.gravity.set(0, -18, 0);
+    world.gravity.set(0, -20, 0);
 
     const groundBody = new CANNON.Body({ mass: 0, shape: new CANNON.Plane() });
     groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
     world.addBody(groundBody);
 
     const groundMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(200, 200),
-      new THREE.MeshStandardMaterial({ color: 0xeef5ff })
+      new THREE.PlaneGeometry(240, 240),
+      new THREE.MeshStandardMaterial({ color: 0xeaf4fc, roughness: 0.8 })
     );
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
 
-    // YO'L (ASFALT)
+    // ASFALT YO'L
     const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 200),
-      new THREE.MeshStandardMaterial({ color: 0x2c3e50 })
+      new THREE.PlaneGeometry(12, 240),
+      new THREE.MeshStandardMaterial({ color: 0x222f3e })
     );
     road.rotation.x = -Math.PI / 2;
-    road.position.set(15, 0.02, 0);
+    road.position.set(18, 0.02, 0);
+    road.receiveShadow = true;
     scene.add(road);
 
     // 3. GRINCH (ASOSIY QAHRAMON)
     const grinchGroup = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2ecc71 });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1, 1.5, 0.7), bodyMat);
+    const grinchMat = new THREE.MeshStandardMaterial({ color: 0x2ecc71 });
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.7), grinchMat);
     torso.position.y = 1.25;
     torso.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), bodyMat);
-    head.position.y = 2.3;
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 16), new THREE.MeshStandardMaterial({ color: 0xe74c3c }));
-    hat.position.y = 2.9;
-    grinchGroup.add(torso, head, hat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 16), grinchMat);
+    head.position.y = 2.35;
+    head.castShadow = true;
+    // Ko'zlar (sariq yovuz ko'zlar)
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf1c40f });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08), eyeMat);
+    eyeL.position.set(-0.18, 2.4, -0.42);
+    const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.08), eyeMat);
+    eyeR.position.set(0.18, 2.4, -0.42);
+
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.95, 16), new THREE.MeshStandardMaterial({ color: 0xe74c3c }));
+    hat.position.y = 3.0;
+    grinchGroup.add(torso, head, eyeL, eyeR, hat);
     scene.add(grinchGroup);
 
     const grinchBody = new CANNON.Body({
-      mass: 5,
-      shape: new CANNON.Box(new CANNON.Vec3(0.5, 1.2, 0.5)),
-      position: new CANNON.Vec3(-15, 3, 0),
+      mass: 6,
+      shape: new CANNON.Box(new CANNON.Vec3(0.55, 1.2, 0.55)),
+      position: new CANNON.Vec3(-23, 3, 0),
       fixedRotation: true
     });
     world.addBody(grinchBody);
 
-    // 4. GRINCH QASRI VA OCHILADIGAN ESHIK
+    // 4. GRINCH QASRI (ICHIGA KIRILADIGAN VA ESHIKLI)
     const castle = new THREE.Group();
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x34495e });
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 8), wallMat);
-    leftWall.position.set(-20, 3, -5.5);
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 8), wallMat);
-    rightWall.position.set(-20, 3, 5.5);
-    const topWall = new THREE.Mesh(new THREE.BoxGeometry(3, 2.5, 3), wallMat);
-    topWall.position.set(-20, 4.75, 0);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(7, 4, 4), new THREE.MeshStandardMaterial({ color: 0x1e8449 }));
-    roof.position.set(-20, 8, 0);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x2c3e50 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(1, 6, 12), wallMat);
+    backWall.position.set(-28, 3, 0);
+    const sideWall1 = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 1), wallMat);
+    sideWall1.position.set(-23, 3, -5.5);
+    const sideWall2 = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 1), wallMat);
+    sideWall2.position.set(-23, 3, 5.5);
+    const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(1, 6, 4.2), wallMat);
+    frontLeft.position.set(-18.5, 3, -3.6);
+    const frontRight = new THREE.Mesh(new THREE.BoxGeometry(1, 6, 4.2), wallMat);
+    frontRight.position.set(-18.5, 3, 3.6);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(9.5, 4.5, 4), new THREE.MeshStandardMaterial({ color: 0x1e8449 }));
+    roof.position.set(-23.2, 8.2, 0);
     roof.rotation.y = Math.PI / 4;
-    castle.add(leftWall, rightWall, topWall, roof);
-    scene.add(castle);
 
-    // Interaktiv Eshik
-    const doorPivot = new THREE.Group();
-    doorPivot.position.set(-18.5, 0, -1.5);
-    const doorMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.3, 3.5, 3),
-      new THREE.MeshStandardMaterial({ color: 0x8e44ad })
-    );
-    doorMesh.position.set(0, 1.75, 1.5);
-    doorPivot.add(doorMesh);
-    scene.add(doorPivot);
-    let doorOpen = false;
+    // Qasr ichidagi Yashil Kamin (Olov)
+    const fireLight = new THREE.PointLight(0x2ecc71, 3, 12);
+    fireLight.position.set(-26.5, 1.5, 0);
+    const fireplace = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, 2.5), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+    fireplace.position.set(-27, 0.75, 0);
 
-    // 5. KATTA YANGI YIL ARCHASI VA FIZIK SOVG'ALAR
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 2), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
-    trunk.position.y = 1;
-    tree.add(trunk);
-    for (let i = 0; i < 3; i++) {
-      const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(3.2 - i * 0.8, 3.5, 16),
-        new THREE.MeshStandardMaterial({ color: 0x145a32 })
-      );
-      cone.position.y = 3 + i * 2.2;
-      tree.add(cone);
-    }
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), new THREE.MeshBasicMaterial({ color: 0xf1c40f }));
-    star.position.y = 9.5;
-    tree.add(star);
-    tree.position.set(0, 0, 0);
-    scene.add(tree);
-
-    // Fizik Sovg'alar (urilsa uchib ketadi va o'g'irlash mumkin)
-    const gifts = [];
-    for (let i = 0; i < 5; i++) {
-      const gx = (Math.random() - 0.5) * 10;
-      const gz = (Math.random() - 0.5) * 10;
-      const gMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(1, 1, 1),
-        new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xe74c3c : 0xf1c40f })
-      );
-      scene.add(gMesh);
-      const gBody = new CANNON.Body({
-        mass: 1,
-        shape: new CANNON.Box(new CANNON.Vec3(0.5, 0.5, 0.5)),
-        position: new CANNON.Vec3(gx, 2, gz)
-      });
-      world.addBody(gBody);
-      gifts.push({ mesh: gMesh, body: gBody, stolen: false });
-    }
-
-    // 6. HARAKATLANUVCHI MASHINA
-    const car = new THREE.Group();
-    const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 4.5), new THREE.MeshStandardMaterial({ color: 0xe74c3c }));
-    carBody.position.y = 1;
-    const carTop = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 2.2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    carTop.position.set(0, 2, -0.3);
-    car.add(carBody, carTop);
-    car.position.set(15, 0, -40);
-    scene.add(car);
-
-    // 7. OVQAT YEYDIGAN VA QO'RQADIGAN ODAMLAR
-    const table = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1, 16), new THREE.MeshStandardMaterial({ color: 0xd35400 }));
-    table.position.set(5, 0.5, 8);
-    scene.add(table);
-
-    const npcs = [];
-    for (let i = 0; i < 4; i++) {
-      const npc = new THREE.Group();
-      const nBody = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.3, 0.5), new THREE.MeshStandardMaterial({ color: 0x3498db }));
-      nBody.position.y = 1.1;
-      const nHead = new THREE.Mesh(new THREE.SphereGeometry(0.35), new THREE.MeshStandardMaterial({ color: 0xffdbac }));
-      nHead.position.y = 2;
-      const food = new THREE.Mesh(new THREE.SphereGeometry(0.18), new THREE.MeshStandardMaterial({ color: 0xe67e22 }));
-      food.position.set(0, 1.3, 0.5);
-      npc.add(nBody, nHead, food);
-      const angle = (i / 4) * Math.PI * 2;
-      npc.position.set(5 + Math.cos(angle) * 2.8, 0, 8 + Math.sin(angle) * 2.8);
-      npc.lookAt(5, 0, 8);
-      scene.add(npc);
-      npcs.push({ mesh: npc, food, scared: false, eatTimer: Math.random() * 5 });
-    }
-
-    // 8. QORBOBO CHANASI (OSMONDA AYLANADI)
-    const santa = new THREE.Mesh(
-      new THREE.BoxGeometry(3, 1.5, 5),
-      new THREE.MeshStandardMaterial({ color: 0xc0392b })
-    );
-    santa.position.set(0, 14, 0);
-    scene.add(santa);
-    let santaHP = 3;
-
-    // 9. QOR TO'PI OTISH (FIZIKA BILAN)
-    const snowballs = [];
-    window.addEventListener('mousedown', () => {
-      const sbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.3), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      const sbBody = new CANNON.Body({ mass: 0.5, shape: new CANNON.Sphere(0.3) });
-      const dir = new THREE.Vector3(0, 0.25, -1).applyQuaternion(grinchGroup.quaternion);
-      sbBody.position.set(
-        grinchBody.position.x + dir.x * 1.5,
-        grinchBody.position.y + 1.5,
-        grinchBody.position.z + dir.z * 1.5
-      );
-      sbBody.velocity.set(dir.x * 35, dir.y * 35, dir.z * 35);
-      scene.add(sbMesh);
-      world.addBody(sbBody);
-      snowballs.push({ mesh: sbMesh, body: sbBody });
-    });
-
-    // BOSHQARUV TUGMALARI
-    const keys = {};
-    let score = 0, scaredCount = 0;
-    const promptEl = document.getElementById('prompt');
-
-    window.addEventListener('keydown', (e) => {
-      keys[e.code] = true;
-      if (e.code === 'Space' && Math.abs(grinchBody.velocity.y) < 0.5) {
-        grinchBody.velocity.y = 9;
-      }
-      if (e.code === 'KeyE') {
-        if (grinchGroup.position.distanceTo(doorPivot.position) < 5) {
-          doorOpen = !doorOpen;
-        }
-      }
-      if (e.code === 'KeyF') {
-        // Odamlarni qo'rqitish
-        npcs.forEach(n => {
-if (!n.scared && grinchGroup.position.distanceTo(n.mesh.position) < 6) {
+castle.add(backWall, sideWall1, sideWall2, frontLeft, frontRight, roof, fireplace, fireLight);
+scene.add(castle);
+// Interaktiv Ochiladigan Eshik
+const doorPivot = new THREE.Group();
+doorPivot.position.set(-18.5, 0, -1.5);
+const doorMesh = new THREE.Mesh(
+new THREE.BoxGeometry(0.3, 4.2, 3),
+new THREE.MeshStandardMaterial({ color: 0x8e44ad })
+);
+doorMesh.position.set(0, 2.1, 1.5);
+doorPivot.add(doorMesh);
+scene.add(doorPivot);
+let doorOpen = false;
+// 5. KATTA YANGI YIL ARCHASI VA CHIROQLAR
+const tree = new THREE.Group();
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 2.2), new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
+trunk.position.y = 1.1;
+tree.add(trunk);
+for (let i = 0; i < 4; i++) {
+const cone = new THREE.Mesh(
+new THREE.ConeGeometry(3.8 - i * 0.75, 3.6, 16),
+new THREE.MeshStandardMaterial({ color: 0x145a32 })
+);
+cone.position.y = 3.2 + i * 2.1;
+cone.castShadow = true;
+tree.add(cone);
+}
+const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.75), new THREE.MeshBasicMaterial({ color: 0xf1c40f }));
+star.position.y = 11.2;
+const treeLight = new THREE.PointLight(0xf1c40f, 4, 25);
+treeLight.position.set(0, 6, 0);
+tree.add(star, treeLight);
+scene.add(tree);
+// FIZIK SOVG'ALAR (URILSA UCHADI, [F] BILAN O'G'IRLANADI)
+const gifts = [];
+const giftCoords = [[-3, 3], [3, -2], [-2, -4], [4, 3], [0, 5]];
+giftCoords.forEach((pos, i) => {
+const gMesh = new THREE.Mesh(
+new THREE.BoxGeometry(1.1, 1.1, 1.1),
+new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xe74c3c : 0xf1c40f })
+);
+gMesh.castShadow = true;
+scene.add(gMesh);
+const gBody = new CANNON.Body({
+mass: 1.5,
+shape: new CANNON.Box(new CANNON.Vec3(0.55, 0.55, 0.55)),
+position: new CANNON.Vec3(pos[0], 2, pos[1])
+});
+world.addBody(gBody);
+gifts.push({ mesh: gMesh, body: gBody, stolen: false });
+});
+// 6. HARAKATLANUVCHI MASHINALAR
+function createCar(color, zPos) {
+const car = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 4.8), new THREE.MeshStandardMaterial({ color }));
+body.position.y = 1;
+body.castShadow = true;
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 2.4), new THREE.MeshStandardMaterial({ color: 0xecf0f1 }));
+cabin.position.set(0, 2, -0.3);
+car.add(body, cabin);
+car.position.set(18, 0, zPos);
+scene.add(car);
+return car;
+}
+const car1 = createCar(0xe74c3c, -50);
+const car2 = createCar(0x3498db, 20);
+let hornCooldown = 0;
+// 7. BAYRAM STOLI, FIZIK OVQATLAR VA ODAMLAR
+const table = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.1, 20), new THREE.MeshStandardMaterial({ color: 0xd35400 }));
+table.position.set(6, 0.55, 10);
+table.castShadow = true;
+scene.add(table);
+const npcs = [];
+for (let i = 0; i < 4; i++) {
+const npc = new THREE.Group();
+const nBody = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.35, 0.5), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x2980b9 : 0x9b59b6 }));
+nBody.position.y = 1.15;
+nBody.castShadow = true;
+const nHead = new THREE.Mesh(new THREE.SphereGeometry(0.36), new THREE.MeshStandardMaterial({ color: 0xffdbac }));
+nHead.position.y = 2.1;
+const food = new THREE.Mesh(new THREE.SphereGeometry(0.22), new THREE.MeshStandardMaterial({ color: 0xf39c12 }));
+food.position.set(0, 1.35, 0.55);
+npc.add(nBody, nHead, food);
+const angle = (i / 4) * Math.PI * 2;
+npc.position.set(6 + Math.cos(angle) * 3, 0, 10 + Math.sin(angle) * 3);
+npc.lookAt(6, 0, 10);
+scene.add(npc);
+npcs.push({ mesh: npc, food, scared: false, timer: i * 1.5 });
+}
+// 8. QORBOBO CHANASI (OSMONDA UCHADI)
+const santaGroup = new THREE.Group();
+const sleigh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 5.2), new THREE.MeshStandardMaterial({ color: 0xc0392b }));
+const santaPerson = new THREE.Mesh(new THREE.SphereGeometry(0.9), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+santaPerson.position.y = 1.2;
+santaGroup.add(sleigh, santaPerson);
+santaGroup.position.set(0, 13, 0);
+scene.add(santaGroup);
+let santaHP = 3;
+// 9. TUSHAYOTGAN 3D QOR PARCHALARI
+const snowGeo = new THREE.BufferGeometry();
+const snowCount = 1200;
+const snowPos = new Float32Array(snowCount * 3);
+for (let i = 0; i < snowCount * 3; i += 3) {
+snowPos[i] = (Math.random() - 0.5) * 140;
+snowPos[i + 1] = Math.random() * 50;
+snowPos[i + 2] = (Math.random() - 0.5) * 140;
+}
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowSystem = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35 }));
+scene.add(snowSystem);
+// 10. QOR TO'PI OTISH
+const snowballs = [];
+window.addEventListener('mousedown', () => {
+if (!gameStarted) return;
+playSound('throw');
+const sbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+const sbBody = new CANNON.Body({ mass: 0.6, shape: new CANNON.Sphere(0.32) });
+const dir = new THREE.Vector3(0, 0.32, -1).applyQuaternion(grinchGroup.quaternion);
+sbBody.position.set(
+grinchBody.position.x + dir.x * 1.5,
+grinchBody.position.y + 1.6,
+grinchBody.position.z + dir.z * 1.5
+);
+sbBody.velocity.set(dir.x * 42, dir.y * 42, dir.z * 42);
+scene.add(sbMesh);
+world.addBody(sbBody);
+snowballs.push({ mesh: sbMesh, body: sbBody });
+});
+// KLAVIATURA BOSHQARUVI
+const keys = {};
+let score = 0, scaredCount = 0;
+const promptEl = document.getElementById('prompt');
+window.addEventListener('keydown', (e) => {
+keys[e.code] = true;
+if (!gameStarted) return;
+if (e.code === 'Space' && Math.abs(grinchBody.velocity.y) < 0.5) {
+grinchBody.velocity.y = 10;
+}
+if (e.code === 'KeyE') {
+if (grinchGroup.position.distanceTo(doorPivot.position) < 6) {
+doorOpen = !doorOpen;
+playSound('throw');
+}
+}
+if (e.code === 'KeyF') {
+// Odamlarni qo'rqitish
+npcs.forEach(n => {
+if (!n.scared && grinchGroup.position.distanceTo(n.mesh.position) < 6.5) {
 n.scared = true;
 scaredCount++;
+playSound('scare');
 document.getElementById('scared').innerText = scaredCount;
 }
 });
 // Sovg'alarni o'g'irlash
 gifts.forEach(g => {
-if (!g.stolen && grinchGroup.position.distanceTo(g.mesh.position) < 3.5) {
+if (!g.stolen && grinchGroup.position.distanceTo(g.mesh.position) < 4) {
 g.stolen = true;
 scene.remove(g.mesh);
 world.removeBody(g.body);
 score++;
+playSound('scare');
 document.getElementById('score').innerText = score;
 }
 });
 }
 });
 window.addEventListener('keyup', (e) => keys[e.code] = false);
-// ASOSIY O'YIN SIKLI
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+// O'YIN SIKLI
 const clock = new THREE.Clock();
 function animate() {
 requestAnimationFrame(animate);
 const dt = Math.min(clock.getDelta(), 0.1);
 world.step(1 / 60, dt);
-// Grinch harakati
-const speed = 10;
-if (keys['KeyW']) { grinchBody.velocity.z = -speed; grinchGroup.rotation.y = 0; }
-else if (keys['KeyS']) { grinchBody.velocity.z = speed; grinchGroup.rotation.y = Math.PI; }
+if (gameStarted) {
+const speed = 11;
+if (keys['KeyW'] || keys['ArrowUp']) { grinchBody.velocity.z = -speed; grinchGroup.rotation.y = 0; }
+else if (keys['KeyS'] || keys['ArrowDown']) { grinchBody.velocity.z = speed; grinchGroup.rotation.y = Math.PI; }
 else grinchBody.velocity.z *= 0.8;
-if (keys['KeyA']) { grinchBody.velocity.x = -speed; grinchGroup.rotation.y = Math.PI / 2; }
-else if (keys['KeyD']) { grinchBody.velocity.x = speed; grinchGroup.rotation.y = -Math.PI / 2; }
+if (keys['KeyA'] || keys['ArrowLeft']) { grinchBody.velocity.x = -speed; grinchGroup.rotation.y = Math.PI / 2; }
+else if (keys['KeyD'] || keys['ArrowRight']) { grinchBody.velocity.x = speed; grinchGroup.rotation.y = -Math.PI / 2; }
 else grinchBody.velocity.x *= 0.8;
+}
 grinchGroup.position.copy(grinchBody.position);
 grinchGroup.position.y -= 1.2;
-// Kamera Grinch ortidan yuradi
-camera.position.lerp(new THREE.Vector3(grinchGroup.position.x, grinchGroup.position.y + 7, grinchGroup.position.z + 12), 0.1);
+// Kamera Grinch ortidan silliq yuradi
+camera.position.lerp(new THREE.Vector3(grinchGroup.position.x, grinchGroup.position.y + 7.5, grinchGroup.position.z + 13), 0.1);
 camera.lookAt(grinchGroup.position.x, grinchGroup.position.y + 1.5, grinchGroup.position.z);
 // Eshik animatsiyasi
 const targetRot = doorOpen ? Math.PI / 2 : 0;
-doorPivot.rotation.y += (targetRot - doorPivot.rotation.y) * 0.1;
-promptEl.style.display = grinchGroup.position.distanceTo(doorPivot.position) < 5 ? 'block' : 'none';
-// Mashina harakati (Grinch yo'lda bo'lsa to'xtaydi)
-if (Math.abs(grinchGroup.position.x - 15) < 3 && Math.abs(grinchGroup.position.z - car.position.z) < 8) {
-// Tormoz!
+doorPivot.rotation.y += (targetRot - doorPivot.rotation.y) * 0.12;
+promptEl.style.display = (gameStarted && grinchGroup.position.distanceTo(doorPivot.position) < 6) ? 'block' : 'none';
+// Mashinalar harakati va Grinch yo'lga chiqsa tormoz + signal
+hornCooldown = Math.max(0, hornCooldown - dt);
+[car1, car2].forEach(car => {
+const distToGrinch = Math.abs(grinchGroup.position.x - 18) < 3.5 && Math.abs(grinchGroup.position.z - car.position.z) < 9;
+if (distToGrinch) {
+if (hornCooldown === 0 && gameStarted) { playSound('horn'); hornCooldown = 1.5; }
 } else {
-car.position.z += 18 * dt;
-if (car.position.z > 60) car.position.z = -60;
+car.position.z += 20 * dt;
+if (car.position.z > 80) car.position.z = -80;
 }
-// Odamlar ovqat yeyishi yoki qo'rqib qochishi
+});
+// Odamlar ovqat yeyishi yoki qochishi
 npcs.forEach(n => {
 if (!n.scared) {
-n.eatTimer += dt * 4;
-n.food.position.y = 1.3 + Math.sin(n.eatTimer) * 0.4; // Ovqatni og'ziga olib boradi
+n.timer += dt * 5;
+n.food.position.y = 1.35 + Math.sin(n.timer) * 0.45;
 } else {
-n.mesh.position.z += 8 * dt; // Vahimada qochish
+n.mesh.position.z += 9 * dt;
 n.mesh.rotation.y = 0;
 }
 });
-// Qorbobo parvozi va qor to'pi tekshiruvi
+// Qor yog'ishi
+const positions = snowSystem.geometry.attributes.position.array;
+for (let i = 1; i < positions.length; i += 3) {
+positions[i] -= 7 * dt;
+if (positions[i] < 0) positions[i] = 50;
+}
+snowSystem.geometry.attributes.position.needsUpdate = true;
+// Qorbobo harakati
 if (santaHP > 0) {
 const t = clock.getElapsedTime();
-santa.position.x = Math.cos(t * 0.8) * 18;
-santa.position.z = Math.sin(t * 0.8) * 18;
+santaGroup.position.x = Math.cos(t * 0.7) * 18;
+santaGroup.position.z = Math.sin(t * 0.7) * 18;
+santaGroup.rotation.y = -t * 0.7;
 } else {
-santa.position.y = Math.max(1, santa.position.y - 10 * dt);
-document.getElementById('santaStatus').innerText = "QULATILDI! YANGI YIL TO'XTATILDI! 🏆";
-document.getElementById('santaStatus').style.color = "#2ecc71";
+santaGroup.position.y = Math.max(1.2, santaGroup.position.y - 12 * dt);
+santaGroup.rotation.z += 2 * dt;
 }
-// Fizik jismlarni sinxronlash
+// Fizik jismlar sinxronizatsiyasi
 gifts.forEach(g => {
 if (!g.stolen) {
 g.mesh.position.copy(g.body.position);
@@ -332,9 +477,18 @@ g.mesh.quaternion.copy(g.body.quaternion);
 });
 snowballs.forEach(sb => {
 sb.mesh.position.copy(sb.body.position);
-if (santaHP > 0 && sb.mesh.position.distanceTo(santa.position) < 3.5) {
+if (santaHP > 0 && sb.mesh.position.distanceTo(santaGroup.position) < 4) {
 santaHP--;
+playSound('hit');
 sb.body.position.y = -100;
+document.getElementById('santaHp').innerText = santaHP + " / 3";
+if (santaHP === 0) {
+treeLight.intensity = 0;
+star.material.color.setHex(0x333333);
+setTimeout(() => {
+document.getElementById('winScreen').style.display = 'flex';
+}, 1500);
+}
 }
 });
 renderer.render(scene, camera);
